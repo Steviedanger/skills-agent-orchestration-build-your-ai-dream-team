@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const grid = document.querySelector(".project-grid");
+        const loading = document.querySelector("#loading-state");
+        const empty = document.querySelector("#empty-state");
+        const error = document.querySelector("#error-state");
+
+        const setState = (state) => {
+          loading.hidden = state !== "loading";
+          empty.hidden = state !== "empty";
+          error.hidden = state !== "error";
+          grid.hidden = state !== "ready";
+        };
+
+        const addTextField = (list, label, value) => {
+          const item = document.createElement("div");
+          const term = document.createElement("dt");
+          const description = document.createElement("dd");
+          term.textContent = label;
+          description.textContent =
+            typeof value === "string" || typeof value === "number"
+              ? String(value).trim() || "Not provided"
+              : "Not provided";
+          item.append(term, description);
+          list.append(item);
+        };
+
+        setState("loading");
+
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          if (data.projects.length === 0) {
+            setState("empty");
+            return;
+          }
+
+          const cards = document.createDocumentFragment();
+          data.projects.forEach((project, index) => {
+            const entry = project && typeof project === "object" ? project : {};
+            const card = document.createElement("article");
+            card.className = "project-card";
+
+            const heading = document.createElement("h2");
+            heading.id = `project-title-${index}`;
+            heading.textContent =
+              typeof entry.name === "string" && entry.name.trim()
+                ? entry.name.trim()
+                : "Untitled project";
+            card.setAttribute("aria-labelledby", heading.id);
+            card.append(heading);
+
+            const details = document.createElement("dl");
+            addTextField(details, "Owner", entry.owner);
+            addTextField(details, "Status", entry.status);
+            addTextField(details, "Recent activity", entry.recentActivity);
+            addTextField(details, "Priority", entry.priority);
+            addTextField(details, "Summary", entry.summary);
+            card.append(details);
+            cards.append(card);
+          });
+
+          grid.replaceChildren(cards);
+          setState("ready");
+        } catch (fetchError) {
+          error.textContent =
+            "Project data could not be loaded. Please try again later.";
+          setState("error");
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <main class="dashboard" aria-labelledby="page-title">
+      <header class="dashboard-header">
+        <p class="eyebrow">Team overview</p>
+        <h1 id="page-title">Project Pulse</h1>
+        <p class="dashboard-intro">A clear snapshot of what the team is building.</p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <p id="loading-state" role="status" aria-live="polite">Loading projects…</p>
+        <p id="empty-state" role="status" hidden>No projects to show yet.</p>
+        <p id="error-state" role="alert" hidden></p>
+        <div class="project-grid" aria-live="polite" hidden></div>
+      </section>
+    </main>
+  </body>
+</html>

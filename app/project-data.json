@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Hub",
+      "owner": "Mona",
+      "status": "In progress",
+      "recentActivity": "Published the first onboarding walkthrough.",
+      "priority": "High",
+      "summary": "Making it easier for new contributors to find a useful first task."
+    },
+    {
+      "name": "Docs Refresh",
+      "owner": "Ari",
+      "status": "In review",
+      "recentActivity": "Updated setup instructions and opened a review request.",
+      "priority": "Medium",
+      "summary": "Improving clarity and consistency across the getting-started guides."
+    },
+    {
+      "name": "Issue Triage",
+      "owner": "Sam",
+      "status": "Active",
+      "recentActivity": "Grouped incoming reports and tagged next actions.",
+      "priority": "Low",
+      "summary": "Helping maintainers spot actionable issues and respond faster."
+    }
+  ]
+}
